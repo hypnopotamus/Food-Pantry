@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="FoodPantry.MostNeeded.WeeklyScrape/FoodPantry.MostNeeded.WeeklyScrape.csproj" />
+  <Project Path="FoodPantry.API/FoodPantry.API.csproj" />
+  <Project Path="FoodPantry.AppHost/FoodPantry.AppHost.csproj" />
+  <Project Path="FoodPantry.ServiceDefaults/FoodPantry.ServiceDefaults.csproj" />
+</Solution>
