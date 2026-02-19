@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.1.0">
+﻿<Project Sdk="Aspire.AppHost.Sdk/13.1.0">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -7,6 +7,10 @@
     <Nullable>enable</Nullable>
     <UserSecretsId>c04d682a-a2cf-4c82-ba70-401cb96c6d3b</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.1.1" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\FoodPantry.MostNeeded.WeeklyScrape\FoodPantry.MostNeeded.WeeklyScrape.csproj" />
