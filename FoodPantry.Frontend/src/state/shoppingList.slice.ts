@@ -11,11 +11,7 @@ interface ItemEdit<T> {
     readonly value: T;
 }
 
-const initialState: ShoppingItem[] = [{
-    id: '1',
-    text: 'q',
-    checked: true
-}];
+const initialState: ShoppingItem[] = [];
 
 const editItem = <T>(
     state: ShoppingItem[],

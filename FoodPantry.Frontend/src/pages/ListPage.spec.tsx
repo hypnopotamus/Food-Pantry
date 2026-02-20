@@ -1,9 +1,9 @@
 import { render as renderComponent, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
-import { App } from './App';
-import { shoppingListSlice, type ShoppingItem } from './state/shoppingList.slice';
-import { ShoppingList } from './components/ShoppingList';
+import { ListPage } from './ListPage';
+import { shoppingListSlice, type ShoppingItem } from '../state/shoppingList.slice';
+import { ShoppingList } from '../components/ShoppingList';
 import userEvent from '@testing-library/user-event';
 
 const shoppingList: ShoppingItem[] = [
@@ -42,11 +42,11 @@ vi.mocked(ShoppingList).mockImplementation(({ items }) => {
 
 const render = () => renderComponent(
   <Provider store={store}>
-    <App />
+    <ListPage />
   </Provider>
 );
 
-describe('<App />', () => {
+describe('<ListPage />', () => {
   it('renders a shopping list with the app state data', () => {
     const { getByLabelText } = render();
 

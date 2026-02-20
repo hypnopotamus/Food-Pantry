@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ThemeProvider, CssBaseline } from '@mui/material';
+import { BrowserRouter } from 'react-router-dom';
 import { App } from './App.tsx';
 import { theme } from './theme';
 import '@fontsource/roboto/300.css';
@@ -15,8 +16,10 @@ function Root() {
     <StrictMode>
       <ThemeProvider theme={theme}>
         <Provider store={store}>
-          <CssBaseline />
-          <App />
+          <BrowserRouter>
+            <CssBaseline />
+            <App />
+          </BrowserRouter>
         </Provider>
       </ThemeProvider>
     </StrictMode>

@@ -1,21 +1,14 @@
-import { Container } from '@mui/material'
-import { ShoppingList } from './components/ShoppingList'
-import { useAppDispatch } from './state/hooks/useAppDispatch ';
-import { useAppSelector } from './state/hooks/useAppSelector';
-import { edit, check, remove } from "./state/shoppingList.slice";
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { Layout } from './pages/Layout';
+import { ListPage } from './pages/ListPage';
 
 export const App = () => {
-  const shoppingList = useAppSelector(s => s.shoppingList);
-  const dispatch = useAppDispatch();
-
   return (
-    <Container>
-      <ShoppingList items={shoppingList.map(i => ({
-        ...i,
-        edit: (text) => dispatch(edit({ id: i.id, value: text })),
-        check: (checked) => dispatch(check({ id: i.id, value: checked })),
-        delete: () => dispatch(remove(i.id)),
-      }))} />
-    </Container>
-  )
-}
+    <Routes>
+      <Route path="/" element={<Layout />}>
+        <Route index element={<Navigate to="/list" replace />} />
+        <Route path="list" element={<ListPage />} />
+      </Route>
+    </Routes>
+  );
+};
