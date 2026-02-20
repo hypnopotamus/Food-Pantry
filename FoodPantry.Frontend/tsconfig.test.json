@@ -1,0 +1,15 @@
+{
+    "extends": "./tsconfig.app.json",
+    "include": [
+        "**/*.spec.ts",
+        "**/*.spec.tsx",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+    ],
+    "compilerOptions": {
+        "types": [
+            "vitest/globals",
+            "@testing-library/jest-dom/vitest",
+        ]
+    }
+}
