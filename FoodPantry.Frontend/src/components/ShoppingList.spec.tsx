@@ -73,7 +73,7 @@ describe("<ShoppingList />", () => {
 
             expect(getByRole<HTMLInputElement>("checkbox").checked).toBe(item.checked);
             expect(getByText(item.text)).toBeVisible();
-        })
+        });
 
         describe("editing an item", () => {
             it("changes to a text input when clicked", async () => {
@@ -146,25 +146,64 @@ describe("<ShoppingList />", () => {
         });
 
         describe("checking an item off", () => {
-            it("crosses out the text", async () => {
-                const { getByLabelText } = render();
-                const { getByRole, getByText } = within(getByLabelText(item.text));
-
-                await userEvent.click(getByRole("checkbox"));
-
-                expect(getByText(item.text).parentElement).toHaveStyle({ 'text-decoration': 'line-through' });
-            });
-
-            describe("unchecking a checked item", () => {
-                it("uncrosses out the text", async () => {
-                    const { getByLabelText } = render();
+            describe("when checked items are shown", () => {
+                it("crosses out the text", async () => {
+                    const { getByLabelText, getByRole: getByRoleInPage } = render();
                     const { getByRole, getByText } = within(getByLabelText(item.text));
 
-                    await userEvent.click(getByRole("checkbox"));
+                    if (!(getByRoleInPage("switch") as HTMLInputElement).checked) {
+                        await userEvent.click(getByRoleInPage("switch"));
+                    }
                     await userEvent.click(getByRole("checkbox"));
 
-                    expect(getByText(item.text).parentElement).not.toHaveStyle('text-decoration: line-through');
-                })
+                    expect(getByText(item.text).parentElement).toHaveStyle({ 'text-decoration': 'line-through' });
+                });
+
+                describe("unchecking a checked item", () => {
+                    it("uncrosses out the text", async () => {
+                        const { getByLabelText, getByRole: getByRoleInPage } = render();
+                        const { getByRole, getByText } = within(getByLabelText(item.text));
+
+                        if (!(getByRoleInPage("switch") as HTMLInputElement).checked) {
+                            await userEvent.click(getByRoleInPage("switch"));
+                        }
+                        await userEvent.click(getByRole("checkbox"));
+                        await userEvent.click(getByRole("checkbox"));
+
+                        expect(getByText(item.text).parentElement).not.toHaveStyle('text-decoration: line-through');
+                    });
+                });
+            });
+
+            describe("when checked items are not shown", () => {
+                it("disappears", async () => {
+                    const { getByLabelText, getByRole: getByRoleInPage } = render();
+                    const { getByRole, queryByText } = within(getByLabelText(item.text));
+
+                    if (!(getByRoleInPage("switch") as HTMLInputElement).checked) {
+                        await userEvent.click(getByRoleInPage("switch"));
+                    }
+                    await userEvent.click(getByRole("checkbox"));
+                    await userEvent.click(getByRoleInPage("switch"));
+
+                    expect(queryByText(item.text)).not.toBeVisible();
+                });
+
+                describe("when reenabling checked items showing", () => {
+                    it("shows checked items crossed out again", async () => {
+                        const { getByLabelText, getByRole: getByRoleInPage } = render();
+                        const { getByRole, getByText } = within(getByLabelText(item.text));
+
+                        if (!(getByRoleInPage("switch") as HTMLInputElement).checked) {
+                            await userEvent.click(getByRoleInPage("switch"));
+                        }
+                        await userEvent.click(getByRole("checkbox"));
+                        await userEvent.click(getByRoleInPage("switch"));
+                        await userEvent.click(getByRoleInPage("switch"));
+
+                        expect(getByText(item.text).parentElement).toHaveStyle({ 'text-decoration': 'line-through' });
+                    });
+                });
             });
         });
     });

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   List,
   ListItem,
@@ -9,6 +9,9 @@ import {
   IconButton,
   Paper,
   Typography,
+  Switch,
+  FormControlLabel,
+  Stack,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import type { ShoppingItem as BaseShoppingItem } from "../state/shoppingList.slice";
@@ -33,7 +36,7 @@ interface ShoppingListeItemProps {
 const ShoppingListItem = ({ item }: ShoppingListeItemProps) => {
   const input = useRef<HTMLInputElement>(null);
 
-    const saveEdits = () => {
+  const saveEdits = () => {
     if (input.current) {
       item.saveEdit(input.current.value);
     }
@@ -89,7 +92,6 @@ const ShoppingListItem = ({ item }: ShoppingListeItemProps) => {
 }
 
 //todo: orderable by dragging
-//todo: checked hideable
 //todo: groupable
 //  group name editable
 //  groups orderable by dragging
@@ -100,10 +102,25 @@ const ShoppingListItem = ({ item }: ShoppingListeItemProps) => {
 //  not reorderable
 //  FAB creates a new shopping list from the checked items or adds them to an existing list
 //  grouped by source
-export const ShoppingList = ({ items }: ShoppingListProps) => (
-  <Paper>
-    <List>
-      {items.map((item) => <ShoppingListItem key={item.id} item={item} />)}
-    </List>
-  </Paper>
-);
+export const ShoppingList = ({ items }: ShoppingListProps) => {
+  const [showChecked, setShowChecked] = useState(true);
+
+  const visibleItems = showChecked ? items : items.filter(i => !i.checked);
+
+  return (
+    <Stack>
+      <Paper>
+        <List>
+          {visibleItems.map((item) => <ShoppingListItem key={item.id} item={item} />)}
+        </List>
+      </Paper>
+      <FormControlLabel
+        control={
+          <Switch checked={showChecked} onChange={(_, checked) => setShowChecked(checked)} />
+        }
+        label="Show Checked"
+        sx={{alignSelf: 'flex-end'}}
+      />
+    </Stack>
+  );
+}
