@@ -7,9 +7,9 @@ import { ShoppingList } from '../components/ShoppingList';
 import userEvent from '@testing-library/user-event';
 
 const shoppingList: ShoppingItem[] = [
-  { id: '1', text: 'Apples', checked: false },
-  { id: '2', text: 'Milk', checked: true },
-  { id: '3', text: 'Cheese', checked: true },
+  { id: '1', text: 'Apples', checked: false, editing: false },
+  { id: '2', text: 'Milk', checked: true, editing: false },
+  { id: '3', text: 'Cheese', checked: true, editing: false },
 ];
 
 const store = configureStore({
@@ -24,21 +24,23 @@ const store = configureStore({
 const edit = (item: ShoppingItem) => item.text.split('').reverse().join('');
 const check = (item: ShoppingItem) => !item.checked;
 
-vitest.mock('./components/ShoppingList');
-vi.mocked(ShoppingList).mockImplementation(({ items }) => {
-  return <ol>
+vitest.mock('../components/ShoppingList');
+vitest.mocked(ShoppingList).mockImplementation(({ items }) => (
+  <ol>
     {items.map(i => (
       <li key={i.id} aria-label={i.id}>
         {Object.entries(i)
           .filter(([k]) => typeof k !== "function")
           .map(([k, v]) => <div key={k}>{`${k}: ${v}`}</div>)}
-        <button name={"edit"} onClick={() => i.edit(edit(i))}>edit</button>
+        <button name={"startEdit"} onClick={() => i.startEdit()}>startEdit</button>
+        <button name={"abandonEdit"} onClick={() => i.abandonEdit()}>abandonEdit</button>
+        <button name={"saveEdit"} onClick={() => i.saveEdit(edit(i))}>saveEdit</button>
         <button name={"check"} onClick={() => i.check(check(i))}>check</button>
         <button name={"delete"} onClick={() => i.delete()}>delete</button>
       </li>
     ))}
-  </ol>;
-});
+  </ol>
+));
 
 const render = () => renderComponent(
   <Provider store={store}>
@@ -59,12 +61,38 @@ describe('<ListPage />', () => {
   });
 
   describe.each([shoppingList])("the rendered shopping list", (item) => {
-    it("has items' `edit` bound to state", async () => {
+    it("has items' `startEdit` bound to state", async () => {
       const { getByLabelText } = render();
       const { getByRole } = within(getByLabelText(item.id));
-      const button = getByRole("button", { name: "edit" });
+      const button = getByRole("button", { name: "startEdit" });
 
       await userEvent.click(button);
+
+      const editedItem = store.getState().shoppingList.find(i => i.id === item.id);
+      expect(editedItem?.editing).toBe(true);
+    });
+
+    it("has items' `abandonEdit` bound to state", async () => {
+      const { getByLabelText } = render();
+      const { getByRole } = within(getByLabelText(item.id));
+      const editButton = getByRole("button", { name: "startEdit" });
+      const abandonEditButton = getByRole("button", { name: "abandonEdit" });
+
+      await userEvent.click(editButton);
+      await userEvent.click(abandonEditButton);
+
+      const editedItem = store.getState().shoppingList.find(i => i.id === item.id);
+      expect(editedItem?.editing).toBe(false);
+    });
+
+    it("has items' `saveEdit` bound to state", async () => {
+      const { getByLabelText } = render();
+      const { getByRole } = within(getByLabelText(item.id));
+      const editButton = getByRole("button", { name: "startEdit" });
+      const saveEditButton = getByRole("button", { name: "saveEdit" });
+
+      await userEvent.click(editButton);
+      await userEvent.click(saveEditButton);
 
       const editedItem = store.getState().shoppingList.find(i => i.id === item.id);
       expect(editedItem?.text).toBe(edit(item));
@@ -91,5 +119,17 @@ describe('<ListPage />', () => {
       expect(store.getState().shoppingList).not.toContainEqual({ id: item.id });
     });
   });
-})
+
+  it('renders an add-item FAB', async () => {
+    const { getByRole } = render();
+    const button = getByRole('button', { name: 'Add item' });
+    const initialCount = store.getState().shoppingList.length;
+
+    await userEvent.click(button);
+
+    const updatedList = store.getState().shoppingList;
+    expect(updatedList).toHaveLength(initialCount + 1);
+    expect(updatedList.at(-1)?.editing).toBe(true);
+  });
+});
 

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import {
   List,
   ListItem,
@@ -14,7 +14,9 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import type { ShoppingItem as BaseShoppingItem } from "../state/shoppingList.slice";
 
 interface ShoppingItem extends BaseShoppingItem {
-  readonly edit: (text: string) => void;
+  readonly startEdit: () => void;
+  readonly abandonEdit: () => void;
+  readonly saveEdit: (text: string) => void;
   readonly check: (checked: boolean) => void;
   readonly delete: () => void;
 }
@@ -29,15 +31,11 @@ interface ShoppingListeItemProps {
 }
 
 const ShoppingListItem = ({ item }: ShoppingListeItemProps) => {
-  const [editing, setEditing] = useState<boolean>();
   const input = useRef<HTMLInputElement>(null);
 
-  const startEditing = () => setEditing(true);
-  const stopEditing = () => setEditing(false);
-  const saveEdits = () => {
-    stopEditing();
+    const saveEdits = () => {
     if (input.current) {
-      item.edit(input.current.value);
+      item.saveEdit(input.current.value);
     }
   }
 
@@ -57,7 +55,7 @@ const ShoppingListItem = ({ item }: ShoppingListeItemProps) => {
           transition: 'all 0.2s',
         }}
         primary={
-          editing ?
+          item.editing ?
             <TextField
               fullWidth
               autoFocus
@@ -71,10 +69,10 @@ const ShoppingListItem = ({ item }: ShoppingListeItemProps) => {
                   saveEdits();
                 }
                 if (e.key === 'Escape') {
-                  stopEditing();
+                  item.abandonEdit();
                 }
               }}
-            /> : <Typography onClick={startEditing}>
+            /> : <Typography onClick={item.startEdit}>
               {item.text}
             </Typography>
         }
@@ -92,7 +90,6 @@ const ShoppingListItem = ({ item }: ShoppingListeItemProps) => {
 
 //todo: orderable by dragging
 //todo: checked hideable
-//todo: FAB to add
 //todo: groupable
 //  group name editable
 //  groups orderable by dragging

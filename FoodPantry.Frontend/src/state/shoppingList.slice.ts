@@ -4,6 +4,7 @@ export interface ShoppingItem {
     readonly id: string;
     readonly text: string;
     readonly checked: boolean;
+    readonly editing: boolean;
 }
 
 interface ItemEdit<T> {
@@ -21,9 +22,11 @@ const editItem = <T>(
     const index = state.findIndex(i => i.id === action.payload.id);
     if (index === -1) return state;
 
+    const editied = edit(state[index], action.payload.value);
+
     return [
         ...state.slice(0, index),
-        edit(state[index], action.payload.value),
+        ...(editied.text.length > 0 ? [editied] : []),
         ...state.slice(index + 1)
     ]
 }
@@ -32,16 +35,33 @@ export const shoppingListSlice = createSlice({
     name: "shoppingList",
     initialState,
     reducers: {
-        add: (state, action: PayloadAction<string>) => [
-            ...state,
+        add: (state) => [
+            ...state.map(i => ({ ...i, editing: false })),
             {
                 id: crypto.randomUUID(),
-                text: action.payload,
-                checked: false
+                text: "",
+                checked: false,
+                editing: true
             }
         ],
-        edit: (state, action: PayloadAction<ItemEdit<string>>) =>
-            editItem(state, action, (item, text) => ({ ...item, text })),
+        startEdit: (state, action: PayloadAction<string>) =>
+            editItem(state, {
+                payload: {
+                    id: action.payload,
+                    value: true
+                },
+                type: action.type
+            }, (item, editing) => ({ ...item, editing })),
+        abandonEdit: (state, action: PayloadAction<string>) =>
+            editItem(state, {
+                payload: {
+                    id: action.payload,
+                    value: false
+                },
+                type: action.type
+            }, (item, editing) => ({ ...item, editing })),
+        saveEdit: (state, action: PayloadAction<ItemEdit<string>>) =>
+            editItem(state, action, (item, text) => ({ ...item, text, editing: false })),
         check: (state, action: PayloadAction<ItemEdit<boolean>>) =>
             editItem(state, action, (item, checked) => ({ ...item, checked })),
         remove: (state, action: PayloadAction<string>) =>
@@ -49,4 +69,4 @@ export const shoppingListSlice = createSlice({
     }
 });
 
-export const { add, edit, check, remove } = shoppingListSlice.actions
+export const { add, startEdit, abandonEdit, saveEdit, check, remove } = shoppingListSlice.actions

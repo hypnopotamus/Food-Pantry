@@ -5,9 +5,9 @@ import type { ShoppingItem as ShoppingItemData } from '../state/shoppingList.sli
 import userEvent from '@testing-library/user-event';
 
 const shoppingList: ShoppingItemData[] = [
-    { id: '1', text: 'Apples', checked: false },
-    { id: '2', text: 'Milk', checked: false },
-    { id: '3', text: 'Cheese', checked: false },
+    { id: '1', text: 'Apples', checked: false, editing: false },
+    { id: '2', text: 'Milk', checked: false, editing: false },
+    { id: '3', text: 'Cheese', checked: false, editing: false },
 ];
 
 type ShoppingItem = Parameters<typeof ShoppingList>[0]["items"][number]
@@ -15,8 +15,16 @@ const itemFactory = (data: ShoppingItemData, list: Map<string, ShoppingItem>, up
     data.id,
     {
         ...data,
-        edit: (text) => {
-            list.set(data.id, { ...list.get(data.id)!, text });
+        startEdit: () => {
+            list.set(data.id, { ...list.get(data.id)!, editing: true });
+            updated();
+        },
+        abandonEdit: () => {
+            list.set(data.id, { ...list.get(data.id)!, editing: false });
+            updated();
+        },
+        saveEdit: (text) => {
+            list.set(data.id, { ...list.get(data.id)!, text, editing: false });
             updated();
         },
         check: (checked) => {
