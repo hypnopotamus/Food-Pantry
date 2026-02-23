@@ -35,6 +35,12 @@ export const shoppingListSlice = createSlice({
     name: "shoppingList",
     initialState,
     reducers: {
+        new: (_state, action: PayloadAction<Pick<ShoppingItem, 'id' | 'text'>[]>) =>
+            action.payload.map(i => ({
+                ...i,
+                checked: false,
+                editing: false
+            })),
         add: (state) => [
             ...state.map(i => ({ ...i, editing: false })),
             {
@@ -66,7 +72,7 @@ export const shoppingListSlice = createSlice({
             editItem(state, action, (item, checked) => ({ ...item, checked })),
         remove: (state, action: PayloadAction<string>) =>
             state.filter(i => i.id !== action.payload),
-    }
+    },
 });
 
 export const { add, startEdit, abandonEdit, saveEdit, check, remove } = shoppingListSlice.actions

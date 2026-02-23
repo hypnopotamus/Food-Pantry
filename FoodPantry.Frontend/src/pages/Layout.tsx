@@ -25,6 +25,7 @@ export const Layout = () => {
           </ListItemButton>
           <Divider />
           <NavigationListItem route="/list" name="List" />
+          <NavigationListItem route="/needed" name="Needed Items" />
         </List>
       </Drawer>
       <AppBar position="sticky">

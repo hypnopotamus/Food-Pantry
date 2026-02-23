@@ -91,17 +91,6 @@ const ShoppingListItem = ({ item }: ShoppingListeItemProps) => {
   );
 }
 
-//todo: orderable by dragging
-//todo: groupable
-//  group name editable
-//  groups orderable by dragging
-//  once groups are added then dragging an item from one group to another needs to move it
-//    ideally it would "resist" slightly on the boundary
-//todo: most needed list
-//  not editable
-//  not reorderable
-//  FAB creates a new shopping list from the checked items or adds them to an existing list
-//  grouped by source
 export const ShoppingList = ({ items }: ShoppingListProps) => {
   const [showChecked, setShowChecked] = useState(true);
 
