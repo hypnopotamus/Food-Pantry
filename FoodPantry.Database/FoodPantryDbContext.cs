@@ -14,6 +14,9 @@ public class FoodPantryDbContext : DbContext
     public DbSet<FoodPantryEntity> FoodPantries { get; set; }
     public DbSet<FoodPantryListPage> FoodPantryListPages { get; set; }
     public DbSet<FoodPantryNeededItem> FoodPantryNeededItems { get; set; }
+    public DbSet<Country> Countries { get; set; }
+    public DbSet<State> States { get; set; }
+    public DbSet<City> Cities { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,12 +40,22 @@ public class FoodPantryDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Address).IsRequired();
-            entity.Property(e => e.Scope).IsRequired();
-            entity.Property(e => e.Source).IsRequired();
             entity.HasMany(e => e.FoodPantryNeededItems)
                 .WithOne(e => e.FoodPantryListPage)
                 .HasForeignKey(e => e.FoodPantryListPageId)
                 .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(e => e.Country)
+                .WithMany()
+                .HasForeignKey(e => e.CountryId)
+                .OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.State)
+                .WithMany()
+                .HasForeignKey(e => e.StateId)
+                .OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.City)
+                .WithMany()
+                .HasForeignKey(e => e.CityId)
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         modelBuilder.Entity<FoodPantryNeededItem>(entity =>
@@ -60,6 +73,33 @@ public class FoodPantryDbContext : DbContext
                 .WithMany(e => e.FoodPantryNeededItems)
                 .HasForeignKey(e => e.FoodPantryListPageId)
                 .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<Country>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired();
+            entity.Property(e => e.Border).IsRequired();
+            entity.HasMany(e => e.States)
+                .WithOne(e => e.Country)
+                .HasForeignKey(e => e.CountryId);
+        });
+
+        modelBuilder.Entity<State>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired();
+            entity.Property(e => e.Border).IsRequired();
+            entity.HasMany(e => e.Cities)
+                .WithOne(e => e.State)
+                .HasForeignKey(e => e.StateId);
+        });
+
+        modelBuilder.Entity<City>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired();
+            entity.Property(e => e.Location).IsRequired();
         });
     }
 

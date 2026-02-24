@@ -9,14 +9,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Bogus" Version="35.6.5" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.1.4" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\FoodPantry.Database\FoodPantry.Database.csproj" />
     <ProjectReference Include="..\FoodPantry.ServiceDefaults\FoodPantry.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\FoodPantry\FoodPantry.csproj" />
   </ItemGroup>
 
 </Project>

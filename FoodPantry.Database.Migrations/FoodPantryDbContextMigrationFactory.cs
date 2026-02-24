@@ -9,7 +9,7 @@ public class FoodPantryDbContextMigrationFactory : IDesignTimeDbContextFactory<F
     {
         var optionsBuilder = new DbContextOptionsBuilder<FoodPantryDbContext>();
         foreach (var a in args) Console.WriteLine(a);
-        optionsBuilder.UseSqlServer(sql => sql.MigrationsAssembly(typeof(FoodPantryDbContextMigrationFactory).Assembly));
+        optionsBuilder.UseSqlServer(sql => sql.MigrationsAssembly(typeof(FoodPantryDbContextMigrationFactory).Assembly).UseNetTopologySuite());
 
         return new FoodPantryDbContext(optionsBuilder.Options);
     }

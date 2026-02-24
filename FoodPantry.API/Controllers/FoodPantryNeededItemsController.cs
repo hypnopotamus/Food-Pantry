@@ -1,56 +1,36 @@
-﻿using Bogus;
-using FoodPantry.API.Contracts;
+﻿using FoodPantry.API.Contracts;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FoodPantry.API.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class FoodPantryNeededItemsController : ControllerBase
+public class FoodPantryNeededItemsController(INeededItems neededItems) : ControllerBase
 {
-    //todo: implement stub
     [HttpGet]
-    public async IAsyncEnumerable<FoodPantryNeededItem> GetNeededItems([FromQuery] Location location)
-    {
-        await Task.CompletedTask;
+    public async Task<IEnumerable<FoodPantryNeededItem>> GetNeededItems([FromQuery] Location location) =>
+        ItemsToContract
+        (
+            await neededItems.NeededItems
+            (
+                location switch
+                {
+                    AddressLocation address =>
+                        new FoodPantry.Contracts.AddressLocation(address.City, address.State, address.Country),
+                    GeoLocation geo =>
+                        new FoodPantry.Contracts.GeoLocation(geo.Latitude, geo.Longitude),
+                    _ => throw new ArgumentOutOfRangeException(nameof(location))
+                }
+            )
+        );
 
-        foreach (var item in FakeItemFactory().Take(20))
-        {
-            yield return item;
-        }
-    }
+    private static IEnumerable<FoodPantryNeededItem> ItemsToContract
+    (
+        IEnumerable<FoodPantry.Contracts.FoodPantryNeededItem> items
+    ) => items.Select(i => new FoodPantryNeededItem(i.Name, PantriesToContract(i.Sources)));
 
-    private static IEnumerable<FoodPantryNeededItem> FakeItemFactory()
-    {
-        var faker = new Faker();
-        using var pantries = FakePantryFactory().GetEnumerator();
-        pantries.MoveNext();
-
-        while (true)
-        {
-            var pantryOne = pantries.Current;
-            yield return new FoodPantryNeededItem(faker.Commerce.ProductName(), [pantries.Current]);
-            pantries.MoveNext();
-            yield return new FoodPantryNeededItem(faker.Commerce.ProductName(), [pantryOne, pantries.Current]);
-        }
-    }
-
-    private static IEnumerable<Contracts.FoodPantry> FakePantryFactory()
-    {
-        var faker = new Faker();
-        var pantries = new List<Contracts.FoodPantry>
-        {
-            new(faker.Company.CompanyName(), new Uri(faker.Internet.Url())),
-            new(faker.Company.CompanyName(), new Uri(faker.Internet.Url())),
-            new(faker.Company.CompanyName(), new Uri(faker.Internet.Url()))
-        };
-
-        while (true)
-        {
-            foreach (var pantry in pantries)
-            {
-                yield return pantry;
-            }
-        }
-    }
+    private static Contracts.FoodPantry[] PantriesToContract
+    (
+        IEnumerable<FoodPantry.Contracts.FoodPantry> pantries
+    ) => pantries.Select(p => new Contracts.FoodPantry(p.Name, p.Website)).ToArray();
 }

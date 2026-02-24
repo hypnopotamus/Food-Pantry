@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using NetTopologySuite.Geometries;
 
 #nullable disable
 
@@ -21,6 +22,53 @@ namespace FoodPantry.Database.Migrations.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("FoodPantry.Database.Entities.City", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<Point>("Location")
+                        .IsRequired()
+                        .HasColumnType("geography");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("StateId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StateId");
+
+                    b.ToTable("Cities");
+                });
+
+            modelBuilder.Entity("FoodPantry.Database.Entities.Country", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<Geometry>("Border")
+                        .IsRequired()
+                        .HasColumnType("geography");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Countries");
+                });
 
             modelBuilder.Entity("FoodPantry.Database.Entities.FoodPantry", b =>
                 {
@@ -51,19 +99,27 @@ namespace FoodPantry.Database.Migrations.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("CityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CountryId")
+                        .HasColumnType("int");
+
                     b.Property<int>("FoodPantryId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Scope")
+                    b.Property<int?>("StateId")
                         .HasColumnType("int");
-
-                    b.Property<string>("Source")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CityId");
+
+                    b.HasIndex("CountryId");
+
                     b.HasIndex("FoodPantryId");
+
+                    b.HasIndex("StateId");
 
                     b.ToTable("FoodPantryListPages");
                 });
@@ -100,15 +156,73 @@ namespace FoodPantry.Database.Migrations.Migrations
                     b.ToTable("FoodPantryNeededItems");
                 });
 
+            modelBuilder.Entity("FoodPantry.Database.Entities.State", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<Geometry>("Border")
+                        .IsRequired()
+                        .HasColumnType("geography");
+
+                    b.Property<int>("CountryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CountryId");
+
+                    b.ToTable("States");
+                });
+
+            modelBuilder.Entity("FoodPantry.Database.Entities.City", b =>
+                {
+                    b.HasOne("FoodPantry.Database.Entities.State", "State")
+                        .WithMany("Cities")
+                        .HasForeignKey("StateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("State");
+                });
+
             modelBuilder.Entity("FoodPantry.Database.Entities.FoodPantryListPage", b =>
                 {
+                    b.HasOne("FoodPantry.Database.Entities.City", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("FoodPantry.Database.Entities.Country", "Country")
+                        .WithMany()
+                        .HasForeignKey("CountryId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("FoodPantry.Database.Entities.FoodPantry", "FoodPantry")
                         .WithMany("FoodPantryListPages")
                         .HasForeignKey("FoodPantryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("FoodPantry.Database.Entities.State", "State")
+                        .WithMany()
+                        .HasForeignKey("StateId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("City");
+
+                    b.Navigation("Country");
+
                     b.Navigation("FoodPantry");
+
+                    b.Navigation("State");
                 });
 
             modelBuilder.Entity("FoodPantry.Database.Entities.FoodPantryNeededItem", b =>
@@ -130,6 +244,22 @@ namespace FoodPantry.Database.Migrations.Migrations
                     b.Navigation("FoodPantryListPage");
                 });
 
+            modelBuilder.Entity("FoodPantry.Database.Entities.State", b =>
+                {
+                    b.HasOne("FoodPantry.Database.Entities.Country", "Country")
+                        .WithMany("States")
+                        .HasForeignKey("CountryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Country");
+                });
+
+            modelBuilder.Entity("FoodPantry.Database.Entities.Country", b =>
+                {
+                    b.Navigation("States");
+                });
+
             modelBuilder.Entity("FoodPantry.Database.Entities.FoodPantry", b =>
                 {
                     b.Navigation("FoodPantryListPages");
@@ -140,6 +270,11 @@ namespace FoodPantry.Database.Migrations.Migrations
             modelBuilder.Entity("FoodPantry.Database.Entities.FoodPantryListPage", b =>
                 {
                     b.Navigation("FoodPantryNeededItems");
+                });
+
+            modelBuilder.Entity("FoodPantry.Database.Entities.State", b =>
+                {
+                    b.Navigation("Cities");
                 });
 #pragma warning restore 612, 618
         }

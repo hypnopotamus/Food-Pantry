@@ -3,8 +3,6 @@ using FoodPantry.Database.Entities;
 using FoodPantry.MostNeeded.WeeklyScrape.Agent;
 using FoodPantry.MostNeeded.WeeklyScrape.Agent.DataTransfer;
 using Microsoft.EntityFrameworkCore;
-using DbSourceScope = FoodPantry.Database.Entities.SourceScope;
-using SourceScope = FoodPantry.MostNeeded.WeeklyScrape.Agent.DataTransfer.SourceScope;
 
 namespace FoodPantry.MostNeeded.WeeklyScrape;
 
@@ -53,9 +51,7 @@ public class Worker
                         await client.GetStringAsync(page.Address, cancellationToken),
                         page.Id,
                         page.PantryName,
-                        page.Address,
-                        page.Scope,
-                        page.Source
+                        page.Address
                     ),
                     cancellationToken: cancellationToken
                 );
@@ -73,16 +69,6 @@ public class Worker
     (
         page.Id,
         page.FoodPantry.Name,
-        page.Address,
-        RecordToScope(page.Scope),
-        page.Source
+        page.Address
     );
-
-    private static SourceScope RecordToScope(DbSourceScope scope) => scope switch
-    {
-        DbSourceScope.Country => SourceScope.Country,
-        DbSourceScope.State => SourceScope.State,
-        DbSourceScope.City => SourceScope.City,
-        _ => throw new ArgumentOutOfRangeException(nameof(scope), scope, null)
-    };
 }

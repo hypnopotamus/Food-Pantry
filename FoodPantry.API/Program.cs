@@ -1,9 +1,17 @@
+using FoodPantry;
+using FoodPantry.Database.Extensions;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<INeededItems, UserLocationNeededItems>();
+builder.Services.AddFoodPantryDbContext
+(
+    builder.Configuration.GetConnectionString("FoodPantry") ?? throw new InvalidOperationException()
+);
 
 var app = builder.Build();
 

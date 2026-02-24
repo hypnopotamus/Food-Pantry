@@ -4,14 +4,10 @@ public record FetchedPage(
     string Content,
     int Id,
     string PantryName,
-    Uri Address,
-    SourceScope Scope,
-    string Source
+    Uri Address
 ) : Page
 (
     Id,
     PantryName,
-    Address,
-    Scope,
-    Source
+    Address
 );

@@ -5,4 +5,5 @@
   <Project Path="FoodPantry.API/FoodPantry.API.csproj" />
   <Project Path="FoodPantry.AppHost/FoodPantry.AppHost.csproj" />
   <Project Path="FoodPantry.ServiceDefaults/FoodPantry.ServiceDefaults.csproj" />
+  <Project Path="FoodPantry/FoodPantry.csproj" Id="4422676d-7a69-4ac5-9638-8fb2f33c6ed9" />
 </Solution>

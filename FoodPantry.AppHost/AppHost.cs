@@ -17,7 +17,7 @@ var tools = builder.AddExecutable(
     "..",
     "tool", "restore"
 );
-builder.AddExecutable(
+var migration = builder.AddExecutable(
         "db-migration",
         "dotnet",
         Path.GetDirectoryName(new Projects.FoodPantry_Database_Migrations().ProjectPath) ?? throw new InvalidOperationException(),
@@ -43,6 +43,7 @@ builder.AddProject<Projects.FoodPantry_API>("foodpantry-api")
     .WithReference(db);
 builder.AddProject<Projects.FoodPantry_MostNeeded_WeeklyScrape>("foodpantry-mostneeded-weeklyscrape")
     .WaitFor(db)
-    .WithReference(db);
+    .WithReference(db)
+    .WaitForCompletion(migration);
 
 builder.Build().Run();
