@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="FoodPantry.Database.Migrations/FoodPantry.Database.Migrations.csproj" Id="7eb98fb0-265c-4c0e-9b10-c78b2d225a75" />
+  <Project Path="FoodPantry.Database/FoodPantry.Database.csproj" Id="267bf0b9-7a6f-490f-9fee-597af7a4d307" />
   <Project Path="FoodPantry.MostNeeded.WeeklyScrape/FoodPantry.MostNeeded.WeeklyScrape.csproj" />
   <Project Path="FoodPantry.API/FoodPantry.API.csproj" />
   <Project Path="FoodPantry.AppHost/FoodPantry.AppHost.csproj" />

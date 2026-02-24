@@ -10,9 +10,11 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.1.1" />
+    <PackageReference Include="Aspire.Hosting.SqlServer" Version="13.1.1" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\FoodPantry.Database.Migrations\FoodPantry.Database.Migrations.csproj" />
     <ProjectReference Include="..\FoodPantry.MostNeeded.WeeklyScrape\FoodPantry.MostNeeded.WeeklyScrape.csproj" />
     <ProjectReference Include="..\FoodPantry.API\FoodPantry.API.csproj" />
   </ItemGroup>
