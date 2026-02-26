@@ -3,6 +3,7 @@ using FoodPantry.Database;
 using FoodPantry.Database.Entities;
 using Microsoft.EntityFrameworkCore;
 using NetTopologySuite.Geometries;
+using System.Linq.Expressions;
 using FoodPantryNeededItem = FoodPantry.Contracts.FoodPantryNeededItem;
 
 namespace FoodPantry;
@@ -29,9 +30,9 @@ public class UserLocationNeededItems(FoodPantryDbContext dbContext) : INeededIte
 
     private async Task<(City? city, State? state, Country? country)> ClosestLocations(GeoLocation location)
     {
-        var point = new Point(location.Longitude, location.Latitude);
+        var point = new Point(location.Longitude, location.Latitude) { SRID = 4326 };
         var city = await dbContext.Cities
-            .OrderByDescending(c => c.Location.Distance(point))
+            .OrderBy(c => c.Location.Distance(point))
             .FirstAsync();
         var state = await dbContext.States
             .OrderByDescending(c => c.Border.Contains(point))
@@ -54,30 +55,21 @@ public class UserLocationNeededItems(FoodPantryDbContext dbContext) : INeededIte
         return (city, state, country);
     }
 
-    private async Task<Database.Entities.FoodPantryNeededItem[]> NeededItems(City? location)
+    private Task<Database.Entities.FoodPantryNeededItem[]> NeededItems(City? location) =>
+        NeededItems(location, i => i.FoodPantryListPage.City == location);
+    private Task<Database.Entities.FoodPantryNeededItem[]> NeededItems(State? location) =>
+        NeededItems(location, i => i.FoodPantryListPage.State == location);
+    private Task<Database.Entities.FoodPantryNeededItem[]> NeededItems(Country? location) =>
+        NeededItems(location, i => i.FoodPantryListPage.Country == location);
+
+    private async Task<Database.Entities.FoodPantryNeededItem[]> NeededItems<T>(T? location, Expression<Func<Database.Entities.FoodPantryNeededItem, bool>> predicate)
     {
         if (location is null) return [];
 
         return await dbContext.FoodPantryNeededItems
-            .Where(i => i.FoodPantryListPage.City == location)
-            .ToArrayAsync();
-    }
-
-    private async Task<Database.Entities.FoodPantryNeededItem[]> NeededItems(State? location)
-    {
-        if (location is null) return [];
-
-        return await dbContext.FoodPantryNeededItems
-            .Where(i => i.FoodPantryListPage.State == location)
-            .ToArrayAsync();
-    }
-
-    private async Task<Database.Entities.FoodPantryNeededItem[]> NeededItems(Country? location)
-    {
-        if (location is null) return [];
-
-        return await dbContext.FoodPantryNeededItems
-            .Where(i => i.FoodPantryListPage.Country == location)
+            .Include(i => i.FoodPantry)
+            .Include(i => i.FoodPantryListPage)
+            .Where(predicate)
             .ToArrayAsync();
     }
 

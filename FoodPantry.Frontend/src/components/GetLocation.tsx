@@ -28,9 +28,6 @@ interface AddressLocation extends PhysicalLocation {
 export const isGeoLocation = (location: PhysicalLocation): location is GeoLocation =>
     'latitude' in location && 'longitude' in location;
 
-export const isPostCodeLocation = (location: PhysicalLocation): location is PostCodeLocation =>
-    'postalCode' in location;
-
 export const isAddressLocation = (location: PhysicalLocation): location is AddressLocation =>
     'city' in location && 'state' in location && 'country' in location;
 

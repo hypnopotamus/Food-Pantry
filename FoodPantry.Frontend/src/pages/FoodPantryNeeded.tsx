@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLazyGetApiFoodPantryNeededItemsQuery, type GetApiFoodPantryNeededItemsApiArg, type GetApiFoodPantryNeededItemsApiResponse } from "../api/foodPantryApi"
-import { GetLocation, isAddressLocation, isGeoLocation, isPostCodeLocation, type PhysicalLocation } from "../components/GetLocation";
+import { GetLocation, isAddressLocation, isGeoLocation, type PhysicalLocation } from "../components/GetLocation";
 import { Box, CircularProgress, Container, Fab, Stack } from "@mui/material";
 import { MostNeededItemsList } from "../components/MostNeededList";
 import { useAppDispatch } from "../state/hooks/useAppDispatch ";
@@ -15,13 +15,6 @@ const physicalLocationToApiContract = (location: PhysicalLocation): GetApiFoodPa
             $type: "geo",
             latitude: location.latitude,
             longitude: location.longitude
-        }
-    }
-
-    if (isPostCodeLocation(location)) return {
-        location: {
-            $type: "postcode",
-            postalCode: location.postalCode
         }
     }
 
@@ -46,7 +39,6 @@ const apiContractToItemList = (contractList: GetApiFoodPantryNeededItemsApiRespo
                 name: source.name,
                 neededItems: (pantries.get(source.name)?.neededItems ?? [])
                     .concat({
-                        id: crypto.randomUUID(),
                         text: item.name,
                         checked: false
                     })
@@ -96,7 +88,7 @@ export const FoodPantryNeeded = () => {
                     ...pantry,
                     neededItems: pantry.neededItems.map(item => ({
                         ...item,
-                        check: (checked) => dispatch(check({ id: item.id, value: checked })),
+                        check: (checked) => dispatch(check({ id: item.text, value: checked })),
                     }))
                 }))} />
             </Stack>

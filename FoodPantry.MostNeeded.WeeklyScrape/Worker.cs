@@ -1,8 +1,6 @@
 using FoodPantry.Database;
-using FoodPantry.Database.Entities;
 using FoodPantry.MostNeeded.WeeklyScrape.Agent;
 using FoodPantry.MostNeeded.WeeklyScrape.Agent.DataTransfer;
-using Microsoft.EntityFrameworkCore;
 
 namespace FoodPantry.MostNeeded.WeeklyScrape;
 
@@ -19,56 +17,38 @@ public class Worker
 
         using (var scope = scopeFactory.CreateScope())
         {
-            //ideally this would have been a workflow so that parts can be added and removed independently
-            //  using a workflow registered as an AIAgent claimed it didn't support chat
-            //  ... idfk and the docs don't help (rc1)
-            //  update to be a workflow if/when this needs to change e.g. searching the web first for the pages rather than DB stored
-            var dbContext = scope.ServiceProvider.GetRequiredService<FoodPantryDbContext>();
+            var pages = scope.ServiceProvider.GetRequiredService<INeededItemPages>();
             var agent = scope.ServiceProvider.GetRequiredService<IPageScanAgent>();
             var client = scope.ServiceProvider.GetRequiredService<HttpClient>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<FoodPantryDbContext>();
+            var htmlToMarkdown = new ReverseMarkdown.Converter(new ReverseMarkdown.Config { UnknownTags = ReverseMarkdown.Config.UnknownTagsOption.Drop });
 
-            var pages = (
-                    await dbContext.FoodPantryListPages
-                        .Include(foodPantryListPage => foodPantryListPage.FoodPantry)
-                        .ToArrayAsync(cancellationToken)
-                )
-                .Select(RecordToPage);
-
-            foreach (var page in pages)
+            await foreach (var page in pages)
             {
-                dbContext.FoodPantryNeededItems.RemoveRange
-                (
-                    dbContext.FoodPantryListPages
-                        .Include(foodPantryListPage => foodPantryListPage.FoodPantryNeededItems)
-                        .Single(p => p.Id == page.Id)
-                        .FoodPantryNeededItems
-                );
+                page.Clear();
 
                 await agent.Scan
                 (
                     new FetchedPage
                     (
-                        await client.GetStringAsync(page.Address, cancellationToken),
-                        page.Id,
-                        page.PantryName,
-                        page.Address
+                        htmlToMarkdown.Convert(await client.GetStringAsync(page.Address, cancellationToken)),
+                        page
                     ),
                     cancellationToken: cancellationToken
                 );
 
-                await dbContext.SaveChangesAsync(cancellationToken);
+                //todo: refactor so that saving can be done after each page rather than after all pages, mitigate risk of all or nothing success/failures
+                //await dbContext.SaveChangesAsync(cancellationToken);
+                //less than ideal to not be able to save after every page
+                //but the async foreach leaves a data reader open
+                //as a PoC this is probably fine... and there's a bigger problem that the AI can't accurately read the pages and, in fact, just makes the list up every time
             }
+
+            //await dbContext.SaveChangesAsync(cancellationToken);
         }
 
         logger.LogInformation("weekly scrape finished");
 
         hostApplicationLifetime.StopApplication();
     }
-
-    private static Page RecordToPage(FoodPantryListPage page) => new
-    (
-        page.Id,
-        page.FoodPantry.Name,
-        page.Address
-    );
 }

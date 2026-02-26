@@ -6,7 +6,6 @@ export interface FoodPantry {
 }
 
 export interface NeededItem {
-    readonly id: string;
     readonly text: string;
     readonly checked: boolean;
 }
@@ -26,7 +25,7 @@ const editItem = <T>(
     return state.map(pantry => ({
         ...pantry,
         neededItems: pantry.neededItems.map(
-            item => item.id === action.payload.id
+            item => item.text === action.payload.id
                 ? edit(item, action.payload.value)
                 : item
         )

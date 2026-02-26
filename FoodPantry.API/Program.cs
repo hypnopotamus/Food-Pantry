@@ -1,4 +1,5 @@
 using FoodPantry;
+using FoodPantry.API.Middleware;
 using FoodPantry.Database.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,7 @@ builder.AddServiceDefaults();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<INeededItems, UserLocationNeededItems>();
+builder.Services.AddScoped<INeededItemPages, NeededItemPages>();
 builder.Services.AddFoodPantryDbContext
 (
     builder.Configuration.GetConnectionString("FoodPantry") ?? throw new InvalidOperationException()
@@ -27,5 +29,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+app.UseMiddleware<NotFoundResponseMiddleware>();
 
 app.Run();

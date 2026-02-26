@@ -19,5 +19,6 @@ public class FoodPantryNeededItem
     [ForeignKey(nameof(FoodPantryListPageId))]
     public required FoodPantryListPage FoodPantryListPage { get; set; }
     
+    //todo: rename
     public DateTime LastWrittenUtc { get; set; }
 }

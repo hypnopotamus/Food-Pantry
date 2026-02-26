@@ -26,6 +26,7 @@ public class FoodPantryDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).IsRequired();
+            entity.HasIndex(e => e.Name);
             entity.HasMany(e => e.FoodPantryListPages)
                 .WithOne(e => e.FoodPantry)
                 .HasForeignKey(e => e.FoodPantryId)
@@ -80,6 +81,7 @@ public class FoodPantryDbContext : DbContext
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).IsRequired();
             entity.Property(e => e.Border).IsRequired();
+            entity.HasIndex(e => e.Name);
             entity.HasMany(e => e.States)
                 .WithOne(e => e.Country)
                 .HasForeignKey(e => e.CountryId);
@@ -90,6 +92,7 @@ public class FoodPantryDbContext : DbContext
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).IsRequired();
             entity.Property(e => e.Border).IsRequired();
+            entity.HasIndex(e => e.Name);
             entity.HasMany(e => e.Cities)
                 .WithOne(e => e.State)
                 .HasForeignKey(e => e.StateId);
@@ -100,30 +103,7 @@ public class FoodPantryDbContext : DbContext
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).IsRequired();
             entity.Property(e => e.Location).IsRequired();
+            entity.HasIndex(e => e.Name);
         });
-    }
-
-    public override int SaveChanges(bool acceptAllChangesOnSuccess)
-    {
-        UpdateLastWrittenUtc();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
-    }
-
-    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
-    {
-        UpdateLastWrittenUtc();
-        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
-    }
-
-    private void UpdateLastWrittenUtc()
-    {
-        var now = DateTime.UtcNow;
-        foreach (var entry in ChangeTracker.Entries<FoodPantryNeededItem>())
-        {
-            if (entry.State == EntityState.Added || entry.State == EntityState.Modified)
-            {
-                entry.Entity.LastWrittenUtc = now;
-            }
-        }
     }
 }

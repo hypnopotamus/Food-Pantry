@@ -40,8 +40,10 @@ var migration = builder.AddExecutable(
 builder.AddViteApp("frontend", "../FoodPantry.Frontend");
 builder.AddProject<Projects.FoodPantry_API>("foodpantry-api")
     .WaitFor(db)
-    .WithReference(db);
+    .WithReference(db)
+    .WaitForCompletion(migration);
 builder.AddProject<Projects.FoodPantry_MostNeeded_WeeklyScrape>("foodpantry-mostneeded-weeklyscrape")
+    .WithExplicitStart()
     .WaitFor(db)
     .WithReference(db)
     .WaitForCompletion(migration);
