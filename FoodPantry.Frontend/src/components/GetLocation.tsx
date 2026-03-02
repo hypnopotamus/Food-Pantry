@@ -106,8 +106,8 @@ export const GetLocation = ({ setLocation }: GetLocationProps) => {
     return (
         <OutlinedInput
             label="Location"
-            placeholder="Zip or City, State, Country"
-            value={location ? "GPS" : manualLocation}
+            placeholder="City, State, Country"
+            value={location ? "Current Location" : manualLocation}
             onChange={(e) => setManualLocation(e.target.value)}
             error={parsedLocation != null}
             disabled={location === undefined || location != null}
