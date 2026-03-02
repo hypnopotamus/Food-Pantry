@@ -19,29 +19,13 @@ public class PageScanAgent(ILoggerFactory loggerFactory, IChatClient chat) : IPa
                 .UseOpenTelemetry(configure: otel => otel.EnableSensitiveData = true)
                 .UseLogging(loggerFactory)
                 .UseFunctionInvocation(loggerFactory)
-                .BuildAIAgent(new ChatClientAgentOptions
-                {
-                    ChatOptions = new ChatOptions
-                    {
-                        Temperature = 0.1f
-                    }
-                });
+                .BuildAIAgent();
 
-        var segment = await agent.RunAsync
-        (
-            $"""
-             these are the section headers from a page about a food pantry: 
-             - {string.Join("\n-", headers)}
-             
-             identify which header is most likely to be associated with a list of needed items
-             """,
-            cancellationToken: cancellationToken
-        );
         var result = await agent.RunAsync<NeededItemList>
         (
             $"""
-             here is a markdown page that contains information about a food pantry:
-             ```md
+             here is an html page that contains information about a food pantry:
+             ```html
              {page.Content}
              ```
 
