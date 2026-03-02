@@ -21,7 +21,7 @@ public class Worker
             var agent = scope.ServiceProvider.GetRequiredService<IPageScanAgent>();
             var client = scope.ServiceProvider.GetRequiredService<HttpClient>();
             var dbContext = scope.ServiceProvider.GetRequiredService<FoodPantryDbContext>();
-            //var htmlToMarkdown = new ReverseMarkdown.Converter(new ReverseMarkdown.Config { UnknownTags = ReverseMarkdown.Config.UnknownTagsOption.Drop });
+            var htmlToMarkdown = new ReverseMarkdown.Converter();
 
             await foreach (var page in pages)
             {
@@ -31,8 +31,7 @@ public class Worker
                 (
                     new FetchedPage
                     (
-                        //htmlToMarkdown.Convert(await client.GetStringAsync(page.Address, cancellationToken)),
-                        await client.GetStringAsync(page.Address, cancellationToken),
+                        htmlToMarkdown.Convert(await client.GetStringAsync(page.Address, cancellationToken)),
                         page
                     ),
                     cancellationToken: cancellationToken

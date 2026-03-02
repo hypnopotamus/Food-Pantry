@@ -1,7 +1,4 @@
 ﻿using FoodPantry.MostNeeded.WeeklyScrape.Agent.DataTransfer;
-using Markdig;
-using Markdig.Syntax;
-using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 
 namespace FoodPantry.MostNeeded.WeeklyScrape.Agent;
@@ -12,9 +9,6 @@ public class PageScanAgent(ILoggerFactory loggerFactory, IChatClient chat) : IPa
 
     public async Task Scan(FetchedPage page, CancellationToken cancellationToken)
     {
-        var markdown = Markdown.Parse(page.Content);
-        var headers = markdown.Descendants<HeadingBlock>().Select(h => new string(page.Content.AsSpan()[h.Span.Start..(h.Span.End + 1)]));
-
         var agent = new ChatClientBuilder(chat)
                 .UseOpenTelemetry(configure: otel => otel.EnableSensitiveData = true)
                 .UseLogging(loggerFactory)
@@ -24,8 +18,8 @@ public class PageScanAgent(ILoggerFactory loggerFactory, IChatClient chat) : IPa
         var result = await agent.RunAsync<NeededItemList>
         (
             $"""
-             here is an html page that contains information about a food pantry:
-             ```html
+             here is a markdown page that contains information about a food pantry:
+             ```md
              {page.Content}
              ```
 
