@@ -38,6 +38,8 @@ var migration = builder.AddExecutable(
     });
 
 builder.AddViteApp("frontend", "../FoodPantry.Frontend");
+builder.AddViteApp("storybook", "../FoodPantry.Frontend", "storybook")
+    .WithExplicitStart();
 builder.AddProject<Projects.FoodPantry_API>("foodpantry-api")
     .WaitFor(db)
     .WithReference(db)
