@@ -1,8 +1,9 @@
-import { IconButton, InputAdornment, OutlinedInput } from "@mui/material";
-import { useEffect, useState } from "react";
+import { IconButton, InputAdornment, TextField } from "@mui/material";
+import { useEffect, useMemo, useState } from "react";
 import LocationSearchingIcon from '@mui/icons-material/LocationSearching';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import GpsOffIcon from '@mui/icons-material/GpsOff';
+import { useLocation } from "../hooks/useLocation";
 
 interface GetLocationProps {
     readonly setLocation: (location: PhysicalLocation) => void
@@ -30,24 +31,6 @@ export const isGeoLocation = (location: PhysicalLocation): location is GeoLocati
 
 export const isAddressLocation = (location: PhysicalLocation): location is AddressLocation =>
     'city' in location && 'state' in location && 'country' in location;
-
-const useGetLocation = (): { location: GeoLocation | null | undefined, retryLocation: () => void } => {
-    const [location, setLocation] = useState<GeoLocation | null | undefined>(undefined);
-
-    useEffect(() => {
-        if (location === undefined) {
-            navigator.geolocation.getCurrentPosition(
-                position => {
-                    setLocation(position.coords)
-                },
-                _error => {
-                    setLocation(null);
-                });
-        }
-    }, [location])
-
-    return { location, retryLocation: () => { setLocation(undefined) } };
-}
 
 const zipCodeExpression = /^\d{5}(-\d{4})?$/;
 const addressExpression = /^\w+, ?\w+, ?\w+$/;
@@ -90,36 +73,38 @@ const GpsIcon = ({ location }: { location: GeoLocation | null | undefined }) => 
 };
 
 export const GetLocation = ({ setLocation }: GetLocationProps) => {
-    //if null then use GpsOffIcon
-    //if undefined then use alternating LocationSearchingIcon and GpsFixedIcon
-    const { location, retryLocation } = useGetLocation();
+    const { location: browserLocation, retryLocation } = useLocation();
     const [manualLocation, setManualLocation] = useState("");
-
-    const parsedLocation = location ?? parseLocation(manualLocation);
+    const location = useMemo(() => browserLocation ?? parseLocation(manualLocation), [browserLocation, manualLocation]);
 
     useEffect(() => {
-        if (parsedLocation) {
-            setLocation(parsedLocation);
+        if (location) {
+            setLocation(location);
         }
-    }, [parsedLocation, setLocation]);
+    }, [location, setLocation]);
 
     return (
-        <OutlinedInput
+        <TextField
             label="Location"
             placeholder="City, State, Country"
-            value={location ? "Current Location" : manualLocation}
+            value={browserLocation ? "Current Location" : manualLocation}
             onChange={(e) => setManualLocation(e.target.value)}
-            error={parsedLocation != null}
-            disabled={location === undefined || location != null}
+            error={browserLocation !== undefined ? location == null : false}
+            disabled={browserLocation === undefined || browserLocation != null}
             required
             autoFocus
-            endAdornment={
-                <InputAdornment position="end">
-                    <IconButton onClick={retryLocation} edge="end">
-                        <GpsIcon location={location} />
-                    </IconButton>
-                </InputAdornment>
-            }
+            variant="outlined"
+            slotProps={{
+                input: {
+                    endAdornment: (
+                        <InputAdornment position="end">
+                            <IconButton onClick={retryLocation} edge="end">
+                                <GpsIcon location={browserLocation} />
+                            </IconButton>
+                        </InputAdornment>
+                    )
+                }
+            }}
         />
     );
 }

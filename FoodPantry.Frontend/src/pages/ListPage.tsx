@@ -1,6 +1,6 @@
 import { Container, Fab } from '@mui/material';
 import { ShoppingList } from '../components/ShoppingList';
-import { useAppDispatch } from '../state/hooks/useAppDispatch ';
+import { useAppDispatch } from '../state/hooks/useAppDispatch';
 import { useAppSelector } from '../state/hooks/useAppSelector';
 import { add, startEdit, abandonEdit, saveEdit, check, remove } from '../state/shoppingList.slice';
 import AddIcon from '@mui/icons-material/Add';

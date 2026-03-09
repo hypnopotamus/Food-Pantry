@@ -1,4 +1,4 @@
-import { Paper, List, Divider, ListItem, ListSubheader, Checkbox, ListItemIcon, ListItemText, Typography, Stack, ListItemButton, Collapse } from "@mui/material";
+import { List, Divider, ListItem, ListSubheader, Checkbox, ListItemText, Stack, ListItemButton, Collapse } from "@mui/material";
 import type { FoodPantry as BaseFoodPantry, NeededItem as BaseNeededItem } from "../state/neededItemList.slice";
 import { Fragment } from "react/jsx-runtime";
 import { useState } from "react";

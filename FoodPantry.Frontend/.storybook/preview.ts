@@ -1,6 +1,13 @@
 import type { Preview } from '@storybook/react-vite'
+import { sb } from 'storybook/test';
 import { withRedux } from './decorators/withRedux';
 import { withTheme } from './decorators/withTheme';
+import { initialize, mswLoader } from 'msw-storybook-addon';
+import { withRouting } from './decorators/withRouting.tsx';
+
+sb.mock(import('../src/hooks/useLocation.ts'), { spy: true });
+
+initialize();
 
 const preview: Preview = {
   parameters: {
@@ -19,9 +26,13 @@ const preview: Preview = {
     }
   },
 
+  loaders: [
+    mswLoader
+  ],
   decorators: [
     withTheme,
     withRedux,
+    withRouting,
   ]
 };
 
