@@ -1,7 +1,6 @@
 import type { Preview } from '@storybook/react-vite'
-import { CssBaseline, ThemeProvider } from '@mui/material';
-import { withThemeFromJSXProvider } from '@storybook/addon-themes';
-import { theme } from '../src/theme';
+import { withRedux } from './decorators/withRedux';
+import { withTheme } from './decorators/withTheme';
 
 const preview: Preview = {
   parameters: {
@@ -21,13 +20,8 @@ const preview: Preview = {
   },
 
   decorators: [
-    withThemeFromJSXProvider({
-      themes: {
-        theme: theme,
-      },
-      Provider: ThemeProvider,
-      GlobalStyles: CssBaseline,
-    }),
+    withTheme,
+    withRedux,
   ]
 };
 
